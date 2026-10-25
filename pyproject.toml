@@ -36,4 +36,4 @@ line-length = 120
 select = ["E", "F", "I", "B"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/scripts/*.py", "/docs/*.md", "/docs/runtime-qualification.json", "/docs/upstream/LICENSE-MIT", "/docs/upstream/LICENSE-APACHE", "/docs/upstream/NOTICE", "/docs/upstream/source-receipts.json", "/pyproject.toml", "/README.md", "/LICENSE", "/NOTICE", "/AGENTS.md"]
+include = ["/src", "/tests", "/scripts/*.py", "/docs/*.md", "/docs/runtime-qualification.json", "/docs/filmcraft-consumer-contract.json", "/docs/upstream/LICENSE-MIT", "/docs/upstream/LICENSE-APACHE", "/docs/upstream/NOTICE", "/docs/upstream/source-receipts.json", "/pyproject.toml", "/README.md", "/LICENSE", "/NOTICE", "/AGENTS.md"]

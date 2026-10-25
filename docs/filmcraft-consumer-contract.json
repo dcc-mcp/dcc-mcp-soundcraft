@@ -1,0 +1,136 @@
+{
+  "vendor_repository": "storytold/filmcraft",
+  "vendor_tag": "v0.12.0",
+  "vendor_commit": "274c4cf85ba638d4b6f867d97ca3f6478a993c8d",
+  "adapter_repository": "dcc-mcp/dcc-mcp-filmcraft",
+  "adapter_commit": "b2109ba45833438aadea935401e536dc6f74bc0e",
+  "adapter_mode": "native-headless",
+  "adapter_repository_public_read_confirmed": true,
+  "producer_commit": "d9bb1aeeae4e925e86dbf9752c62c8326eaa98a8",
+  "input": {
+    "sha256": "dc860b5c61659e920d84a004ac14d374a7afa728be293c03fa8519917cf3c093",
+    "bytes": 384116,
+    "rate": 48000,
+    "channels": 2,
+    "source_frames": 48000,
+    "encoding": "IEEE-float32 in WAVE_FORMAT_EXTENSIBLE",
+    "license": "MIT; original authored acceptance signal"
+  },
+  "actual_project_schema_version": 15,
+  "upstream_documentation_example_schema_version": 13,
+  "declared_integer_timing": {
+    "tick_arithmetic": "integer; positive products fit i128 and results fit i64; no float or saturation",
+    "source_frames": 48000,
+    "source_rate": 48000,
+    "source_ticks": 254016000000,
+    "frame_rate": {
+      "num": 24000,
+      "den": 1001
+    },
+    "source_containing_frame_index_floor": 23,
+    "lower_boundary_ticks_ceil": 243675432000,
+    "upper_boundary_ticks_ceil": 254270016000,
+    "lower_distance_ticks": 10340568000,
+    "upper_distance_ticks": 254016000,
+    "snap_tie_policy": "lower boundary",
+    "minimum_one_frame_ticks_floor": 10594584000,
+    "sequence_duration_ticks": 254270016000,
+    "sequence_duration_frames": 24,
+    "export_sample_frames_floor": 48048,
+    "trailing_silent_padding_frames": 48
+  },
+  "oracle": {
+    "original_samples": 96000,
+    "padding_samples": 96,
+    "sample_ceiling": 1e-06,
+    "tail_exact_silence": true,
+    "input_or_sound_oracle_modified": false,
+    "file_hash_equality_not_claimed_after_PCM16_export": true
+  },
+  "fresh_process_reopen": {
+    "implemented": false,
+    "run": false,
+    "blocking_api": "reopen_project accepts only current NativeSession._saved; start creates a fresh directory; close permanently revokes"
+  },
+  "source_receipts": [
+    {
+      "path": "LICENSE-MIT",
+      "bytes": 1101,
+      "sha256": "d2d8416f0883694c23b473e26372506e9e11f5f41b55a92b7388dab921d9a207",
+      "url": "https://github.com/storytold/filmcraft/blob/274c4cf85ba638d4b6f867d97ca3f6478a993c8d/LICENSE-MIT"
+    },
+    {
+      "path": "LICENSE-APACHE",
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "url": "https://github.com/storytold/filmcraft/blob/274c4cf85ba638d4b6f867d97ca3f6478a993c8d/LICENSE-APACHE"
+    },
+    {
+      "path": "NOTICE",
+      "bytes": 1296,
+      "sha256": "5761787313b9d6c13dd5f03da2e04209ad7bd08eff8920edfd184141d791195c",
+      "url": "https://github.com/storytold/filmcraft/blob/274c4cf85ba638d4b6f867d97ca3f6478a993c8d/NOTICE"
+    },
+    {
+      "path": "docs/project-files.md",
+      "bytes": 28835,
+      "sha256": "89fe8dbb9f6709a276ea829530cf543706bd07f166946a2a8e0e5c9a81b60c35",
+      "url": "https://github.com/storytold/filmcraft/blob/274c4cf85ba638d4b6f867d97ca3f6478a993c8d/docs/project-files.md"
+    },
+    {
+      "path": "crates/media/src/wav.rs",
+      "bytes": 15125,
+      "sha256": "b54860601ee01deebe6f20daed69140e0ce171d120b61962b48ac519c511f879",
+      "url": "https://github.com/storytold/filmcraft/blob/274c4cf85ba638d4b6f867d97ca3f6478a993c8d/crates/media/src/wav.rs"
+    },
+    {
+      "path": "crates/time/src/lib.rs",
+      "bytes": 38648,
+      "sha256": "61addb25c57c706a7a7c92611fedfcc2caf89d6bc70e3ccdfb37fcdc35dc4535",
+      "url": "https://github.com/storytold/filmcraft/blob/274c4cf85ba638d4b6f867d97ca3f6478a993c8d/crates/time/src/lib.rs"
+    },
+    {
+      "path": "crates/project/src/lib.rs",
+      "bytes": 94212,
+      "sha256": "051441ca699df3c2935664e80235363285b21e426830612ff3aee7b893ad0573",
+      "url": "https://github.com/storytold/filmcraft/blob/274c4cf85ba638d4b6f867d97ca3f6478a993c8d/crates/project/src/lib.rs"
+    },
+    {
+      "path": "crates/format/src/lib.rs",
+      "bytes": 25048,
+      "sha256": "7e602274e90d10f08b1c61f23d817caf5503ca832dbb989e58af1e6cbb16d530",
+      "url": "https://github.com/storytold/filmcraft/blob/274c4cf85ba638d4b6f867d97ca3f6478a993c8d/crates/format/src/lib.rs"
+    },
+    {
+      "path": "crates/engine/src/commands.rs",
+      "bytes": 234711,
+      "sha256": "f290dca4cb815f023683a8e5f89891a164eaa2c59a6ba56e938c512b17b097ba",
+      "url": "https://github.com/storytold/filmcraft/blob/274c4cf85ba638d4b6f867d97ca3f6478a993c8d/crates/engine/src/commands.rs"
+    },
+    {
+      "path": "crates/engine/src/export_tools.rs",
+      "bytes": 54231,
+      "sha256": "c6f5df72c343ab5becf04641d285fe3765f265009effb9b58b915434f6529cf4",
+      "url": "https://github.com/storytold/filmcraft/blob/274c4cf85ba638d4b6f867d97ca3f6478a993c8d/crates/engine/src/export_tools.rs"
+    },
+    {
+      "path": "crates/export/src/audio_out.rs",
+      "bytes": 9654,
+      "sha256": "e3438e204e42d163c4bd9e078294fb4a4cf395b947de5c964256c1602d4957d5",
+      "url": "https://github.com/storytold/filmcraft/blob/274c4cf85ba638d4b6f867d97ca3f6478a993c8d/crates/export/src/audio_out.rs"
+    },
+    {
+      "path": "crates/export/src/settings.rs",
+      "bytes": 31244,
+      "sha256": "5438fa51c5474ee776255d33b33573496044305f8b7af158d0c700452ff3598e",
+      "url": "https://github.com/storytold/filmcraft/blob/274c4cf85ba638d4b6f867d97ca3f6478a993c8d/crates/export/src/settings.rs"
+    },
+    {
+      "path": "crates/export/src/pcm.rs",
+      "bytes": 21392,
+      "sha256": "5414067a71e6f9abe7c213296dd376b2f0cd6b4d88be97dc875bbb342d804b41",
+      "url": "https://github.com/storytold/filmcraft/blob/274c4cf85ba638d4b6f867d97ca3f6478a993c8d/crates/export/src/pcm.rs"
+    }
+  ],
+  "vendor_executed_during_source_audit": false
+}
