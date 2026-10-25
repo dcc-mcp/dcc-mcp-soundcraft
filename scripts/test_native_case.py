@@ -96,7 +96,9 @@ def setup_phase(monkeypatch, tmp_path, returned, *, cleanup_error=False, startup
             return {"serverInfo": {"name": "dcc-mcp-soundcraft"}}
 
         def tools(self):
-            return [{"name": "soundcraft_core__native_call"}]
+            return [
+                {"name": "soundcraft_core__" + suffix} for suffix in ("native_call", "native_tools", "native_describe")
+            ]
 
         def call_raw(self, name, _arguments):
             if name == "load_skill":
@@ -147,6 +149,26 @@ def test_startup_failure_stays_visible_before_any_native_call(monkeypatch, tmp_p
         acceptance.phase(args, "failed", {}, [("inspect_session", {})], report)
     phase = report["phases"][0]
     assert phase["calls"] == [] and phase["error"]["message"] == "original startup fault"
+
+
+@pytest.mark.parametrize("prefix", ["", "soundcraft_core__"])
+def test_resolve_native_tools_uses_current_instance_projection(prefix):
+    suffixes = ("native_call", "native_tools", "native_describe")
+    resolved = acceptance.resolve_core_tools([{"name": prefix + suffix} for suffix in suffixes])
+    assert resolved == {suffix: prefix + suffix for suffix in suffixes}
+
+
+@pytest.mark.parametrize("extra", ["native_call", "soundcraft_core__native_call"])
+def test_resolve_native_tools_rejects_ambiguous_aliases(extra):
+    names = ["native_call", "native_tools", "native_describe", extra]
+    with pytest.raises(ValueError, match="unambiguous"):
+        acceptance.resolve_core_tools([{"name": name} for name in names])
+
+
+def test_resolve_native_tools_does_not_route_another_products_suffix():
+    names = ["effectcraft_core__native_call", "native_tools", "native_describe"]
+    with pytest.raises(ValueError, match="unambiguous"):
+        acceptance.resolve_core_tools([{"name": name} for name in names])
 
 
 def test_protocol_error_retains_the_full_reply(monkeypatch, tmp_path):

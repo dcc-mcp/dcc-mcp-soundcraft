@@ -7,6 +7,7 @@ metadata:
     layer: application
     version: "0.1.0.dev0"
     requires_in_process: true
+    tools: tools.yaml
     tags: [audio, pipeline]
 ---
 
