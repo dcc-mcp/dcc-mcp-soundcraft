@@ -1,0 +1,13 @@
+DCC-MCP SoundCraft adapter
+
+Adapter code is MIT. The local official MCP SDK ownership and bounded file
+snapshot code retain reviewed DCC-MCP VectorCraft/Craft implementation
+patterns under MIT; no other adapter package or aggregate runtime is imported
+or installed. Product-specific SoundCraft admission and native audio case
+are independently maintained here. Common extraction is not part of this work.
+
+SoundCraft v0.13.1 is a separate upstream product by Storytold. Its MIT and
+Apache-2.0 code licenses and NOTICE are retained under docs/upstream. Its
+fonts, marks, codecs and component terms remain separately applicable.
+No upstream executable, font, sample library or third-party plug-in is bundled.
+The native case synthesizes its own original PCM signal in Python.
