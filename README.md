@@ -73,6 +73,14 @@ FilmCraft/live DCC consumer, GUI acceptance, complete mixing surface or binary
 format parity is inferred. The next cross-tool consumer must validate the actual
 sample/channel/rate/time contract rather than merely receiving a file.
 
+An optional [FilmCraft consumer case](docs/filmcraft-consumer.md) now follows the
+same job's exact native bounce through Core AssetSync and the existing FilmCraft
+adapter. Its declared scope is same-process project save/reopen and independent
+complete PCM readback, including the explicitly calculated 48-frame silent tail
+from FilmCraft's default 24000/1001 frame grid. It is pending its own native run
+and does not implement cross-process FilmCraft restoration. The original
+SoundCraft input, sample error ceiling and producer oracle are unchanged.
+
 ## Licensing and publication
 
 Adapter code is MIT. Upstream SoundCraft license/NOTICE and source hashes are
