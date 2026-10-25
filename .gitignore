@@ -16,3 +16,5 @@ scripts/.audit/
 !/docs/upstream/LICENSE-APACHE
 !/docs/upstream/NOTICE
 !/docs/upstream/source-receipts.json
+
+/filmcraft-consumer-source/
