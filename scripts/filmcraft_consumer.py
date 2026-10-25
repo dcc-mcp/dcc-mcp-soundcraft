@@ -18,6 +18,7 @@ import platform
 import subprocess
 import sys
 import time
+from contextlib import asynccontextmanager
 from importlib.metadata import version
 from pathlib import Path
 
@@ -122,6 +123,43 @@ def failure(exc):
 
 def persist(report, output):
     (output / "filmcraft-consumer-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+
+@asynccontextmanager
+async def recorded_context(manager, report, output, label):
+    """Persist a body failure before context exit can replace it with cleanup.
+
+    SDK transport and session contexts remain the resource owners. This helper
+    neither retries calls nor suppresses their errors; an original body failure
+    stays primary even if one or both owning contexts also fail while closing.
+    """
+    primary, entered = None, False
+    try:
+        async with manager as value:
+            entered = True
+            try:
+                yield value
+            except BaseException as exc:
+                primary = exc
+                report.setdefault("primary_error", failure(exc))
+                persist(report, output)
+                raise
+    except BaseException as exc:
+        if primary is not None and exc is not primary:
+            report.setdefault("cleanup_errors", []).append({"context": label, **failure(exc)})
+            persist(report, output)
+            raise primary from exc
+        if primary is None:
+            if entered:
+                report.setdefault("cleanup_errors", []).append({"context": label, **failure(exc)})
+            else:
+                report.setdefault("primary_error", failure(exc))
+            persist(report, output)
+        raise
+    if primary is not None:
+        # Even a context that suppresses the body error cannot manufacture a
+        # passing consumer qualification or clear an unknown operation outcome.
+        raise primary
 
 
 def verify_source(source):
@@ -292,6 +330,37 @@ def inspect_saved_project(data, media_item):
     return {"schema_version": FILM_PROJECT_SCHEMA, "media_path": path, "media_info": info, "sequence_count": 1}
 
 
+def bind_saved_media(saved_project, workspace):
+    """Bind persisted media to the unique hash-verified imported owned file.
+
+    The schema-only reader above cannot prove ownership from a basename. This
+    case's configured workspace and its actual imported bytes supply that proof
+    before reopen/export, and are checked again after the SDK contexts close.
+    """
+    require(not workspace.is_symlink(), "consumer workspace must not be a symbolic link")
+    root = workspace.resolve(strict=True)
+    copies = list(root.glob("*/media-*.wav"))
+    require(len(copies) == 1, "exactly one owned imported native WAV is required")
+    owned = copies[0]
+    require(
+        not owned.is_symlink() and not owned.parent.is_symlink() and owned.is_file(),
+        "owned imported media and session directory must not be links",
+    )
+    resolved = owned.resolve(strict=True)
+    require(resolved.parent.parent == root, "imported media must remain in the configured private workspace")
+    require(digest(resolved) == SOUND_WAV_SHA, "owned imported media hash must equal the retained native bounce")
+    persisted = Path(saved_project["media_path"])
+    require(
+        persisted.is_absolute() and not persisted.is_symlink(), "native project must reference an owned absolute file"
+    )
+    target = persisted.resolve(strict=True)
+    require(
+        target.parent.parent == root and target == resolved,
+        "saved native media path must resolve to the unique hash-verified owned imported WAV",
+    )
+    return resolved
+
+
 class FilmClient:
     def __init__(self, client, report, output):
         self.client, self.report, self.output = client, report, output
@@ -385,8 +454,9 @@ async def exercise(args, report, source):
         env=env,
     )
     with (args.output / "adapter.stderr.log").open("x", encoding="utf-8") as errlog:
-        async with stdio_client(params, errlog=errlog) as (reader, writer):
-            async with ClientSession(reader, writer) as client:
+        async with recorded_context(stdio_client(params, errlog=errlog), report, args.output, "MCP stdio") as streams:
+            reader, writer = streams
+            async with recorded_context(ClientSession(reader, writer), report, args.output, "MCP session") as client:
                 initialized = await client.initialize()
                 report["initialize"] = initialized.model_dump(mode="json")
                 check(
@@ -437,6 +507,9 @@ async def exercise(args, report, source):
                 saved = await api.call("save_project", {"name": "soundcraft-handoff"})
                 project_file = await api.artifact(saved["bytes"], "soundcraft-handoff.fcproj")
                 report["saved_native_project"] = inspect_saved_project(project_file.read_bytes(), item)
+                bound_media = bind_saved_media(report["saved_native_project"], args.output / "workspace")
+                report["saved_media_binding"] = {"resolved_media_path": str(bound_media), "sha256": digest(bound_media)}
+                check(report, True, "saved project references the unique hash-verified owned native media")
                 await api.call("reopen_project", {"path": saved["path"]})
                 reopened = await api.call("inspect_sequence", {"sequence": sequence_id})
                 report["sequence_after_same_process_reopen"] = reopened
@@ -481,13 +554,13 @@ async def exercise(args, report, source):
                     "adapter preserves saved project/media at disconnect",
                 )
     report["owned_adapter_context_closed"] = True
-    copies = list((args.output / "workspace").glob("*/media-*.wav"))
+    retained = bind_saved_media(report["saved_native_project"], args.output / "workspace")
     check(
         report,
-        len(copies) == 1 and digest(copies[0]) == SOUND_WAV_SHA,
-        "native workspace retains exact imported SoundCraft bytes",
+        str(retained) == report["saved_media_binding"]["resolved_media_path"],
+        "native project and workspace retain the same hash-bound imported SoundCraft file",
     )
-    report["imported_native_audio_oracle"] = inspect_authored_audio(copies[0], require_float=True)
+    report["imported_native_audio_oracle"] = inspect_authored_audio(retained, require_float=True)
 
 
 def parser():
