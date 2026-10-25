@@ -1,0 +1,27 @@
+{
+  "repository": "storytold/soundcraft",
+  "tag": "v0.13.1",
+  "source_commit": "01b39850ad16e84b45904ba07bd5cec7cf96c4b7",
+  "archive": "soundcraft-0.13.1-linux-x86_64.tar.gz",
+  "archive_bytes": 17786593,
+  "archive_sha256": "09ee6c8845934feef4bbf4c5c0e2f0ffca3fc91126fd7a6a4061b1f83907456d",
+  "checksum_file_sha256": "e8d4971c491ee147de7a071577a366dc68c0f4d004617222182ddee33b72a117",
+  "cli_member": "soundcraft-0.13.1-linux-x86_64/bin/soundcraft-cli",
+  "cli_bytes": 8435568,
+  "cli_sha256": "fb6d520fba71ea1030d3e6f3c1100db6a0cd54ef52c90118b365a0fb72db8f68",
+  "license_receipts": {
+    "LICENSE-MIT": "6aff3a3f0d8eb4c2d4fca151a00cdf26d8ff3020889402a453381a12dba3381e",
+    "LICENSE-APACHE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "NOTICE": "977949446409bf907b265d765f024d3194c09251c2a65a4ca418cf5cb2dc84c0"
+  },
+  "launch_arguments": ["mcp", "--automation-read-root", "<PRIVATE_OWNED_ROOT>", "--automation-write-root", "<PRIVATE_OWNED_ROOT>"],
+  "notes": [
+    "Release/tag/source, original license bytes, archive/sums and regular CLI bytes were independently inspected without executing vendor software locally.",
+    "Actual native acceptance is separate opt-in Linux CI, not implied by this source audit.",
+    "The headless MCP engine opens no audio device; no desktop --connect, --demo or plugin commands are used.",
+    "Automation roots are upstream path policies, not an operating-system sandbox against external races.",
+    "MIT OR Apache-2.0 applies to root code; NOTICE, fonts, codecs, marks and component terms remain separate. No official executable/font is packaged in this adapter.",
+    "Native .scraft is JSON plus adjacent Audio Files/*.wav. Browser-only .scraftz must not be inferred as a native CLI path."
+  ],
+  "vendor_executed_during_source_audit": false
+}
