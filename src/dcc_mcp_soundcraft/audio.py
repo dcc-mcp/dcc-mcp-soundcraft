@@ -27,6 +27,20 @@ def inspect_wave(data: bytes) -> dict:
             if fmt is not None or size < 16 or size > 64:
                 raise ValueError("one bounded PCM fmt chunk is required")
             fmt = struct.unpack_from("<HHIIHH", data, start)
+            if fmt[0] == 0xFFFE:
+                # The audited native writer emits WAVE_FORMAT_EXTENSIBLE for
+                # every32-bit file. Admit only its exact IEEE-float32 subtype,
+                # valid-bit count and mono/stereo channel layout; no decoder
+                # or foreign/ambisonic/compressed subtype is selected.
+                float_guid = bytes.fromhex("0300000000001000800000aa00389b71")
+                if size != 40 or struct.unpack_from("<H", data, start + 16)[0] != 22:
+                    raise ValueError("one complete reviewed extensible WAV format is required")
+                valid_bits, mask = struct.unpack_from("<HI", data, start + 18)
+                if fmt[5] != 32 or valid_bits != 32 or data[start + 24 : start + 40] != float_guid:
+                    raise ValueError("extensible WAV must identify exact IEEE-float32 samples")
+                if mask not in {0, 4 if fmt[1] == 1 else 3}:
+                    raise ValueError("extensible WAV channel mask is outside the mono/stereo profile")
+                fmt = (3, *fmt[1:])
         elif kind == b"data":
             if payload is not None:
                 raise ValueError("one data chunk is required")

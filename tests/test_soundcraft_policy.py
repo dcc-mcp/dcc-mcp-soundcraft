@@ -61,6 +61,37 @@ def test_pcm_admission_checks_complete_header_and_reviewed_format():
             inspect_wave(data)
 
 
+def extensible_float_wave(*, valid_bits=32, mask=3, cb_size=22, guid=None):
+    subtype = bytes.fromhex("0300000000001000800000aa00389b71") if guid is None else guid
+    fmt = struct.pack("<HHIIHHHHI", 0xFFFE, 2, 48000, 384000, 8, 32, cb_size, valid_bits, mask) + subtype
+    # The official writer reserves this JUNK/ds64-sized chunk before fmt.
+    chunks = b"JUNK" + struct.pack("<I", 28) + bytes(28)
+    chunks += b"fmt " + struct.pack("<I", len(fmt)) + fmt
+    chunks += b"data" + struct.pack("<I", 8) + struct.pack("<ff", 0.25, -0.125)
+    return b"RIFF" + struct.pack("<I", len(chunks) + 4) + b"WAVE" + chunks
+
+
+def test_native_writer_extensible_float32_header_keeps_the_same_pcm_profile():
+    actual = inspect_wave(extensible_float_wave())
+    assert actual == {"format": "float32", "channels": 2, "sample_rate": 48000, "frames": 1, "bits": 32}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"valid_bits": 24},
+        {"cb_size": 20},
+        {"cb_size": 24},
+        {"mask": 5},
+        {"guid": bytes.fromhex("0100000000001000800000aa00389b71")},
+        {"guid": bytes(16)},
+    ],
+)
+def test_extensible_header_cannot_select_other_sample_formats_or_channel_layouts(change):
+    with pytest.raises(ValueError, match="extensible"):
+        inspect_wave(extensible_float_wave(**change))
+
+
 @pytest.mark.parametrize("sample", [math.nan, math.inf, 1.01])
 def test_float_pcm_rejects_nonfinite_or_outside_unit_range(sample):
     fmt = struct.pack("<HHIIHH", 3, 1, 48000, 192000, 4, 32)

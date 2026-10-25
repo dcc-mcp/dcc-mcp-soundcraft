@@ -59,6 +59,14 @@ sample error is **1e-6**. Both native bounces must be byte-identical after fresh
 reopening; original input/project bytes must remain unchanged. No threshold is
 adjusted from observed output.
 
+The pinned `crates/audio-io/src/wav.rs` writer uses WAVE_FORMAT_EXTENSIBLE
+whenever the container has more than16bits. Native32f media therefore carries
+fmt_tag0xFFFE, cbSize22, validBits32, stereo mask3 and the standard IEEE-float
+subtype GUID. The adapter explicitly admits that header with strict subtype,
+valid-bit and channel checks; the independent oracle already understood it.
+This container admission fix changes no sample type, waveform, source hash,
+sample-error threshold or byte-identity requirement.
+
 Core `FileAssetSyncStore` publishes the reopened WAV as immutable revision1,
 rejects a stale expected revision without changing the head, and materializes
 the exact hash beneath an operator-owned consumer directory. Its public manifest
