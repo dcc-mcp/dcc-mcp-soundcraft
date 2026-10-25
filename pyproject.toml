@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dcc-mcp-soundcraft"
+version = "0.1.0.dev0"
+description = "Independent Core-backed audio-only adapter for the official SoundCraft MCP server"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["dcc-mcp-core>=0.20.44,<0.21.0", "mcp>=1.30,<2", "jsonschema>=4.18,<5", "referencing>=0.30,<1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8", "build>=1.2", "twine>=6"]
+
+[project.scripts]
+dcc-mcp-soundcraft = "dcc_mcp_soundcraft.cli:main"
+
+[project.entry-points."dcc_mcp.adapters"]
+soundcraft = "dcc_mcp_soundcraft:SoundCraftMcpServer"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dcc_mcp_soundcraft"]
+artifacts = ["src/dcc_mcp_soundcraft/skills/**"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "scripts"]
+pythonpath = ["src", ".", "scripts"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/scripts/*.py", "/docs/*.md", "/docs/runtime-qualification.json", "/docs/upstream/LICENSE-MIT", "/docs/upstream/LICENSE-APACHE", "/docs/upstream/NOTICE", "/docs/upstream/source-receipts.json", "/pyproject.toml", "/README.md", "/LICENSE", "/NOTICE", "/AGENTS.md"]

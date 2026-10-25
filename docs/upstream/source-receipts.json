@@ -1,0 +1,107 @@
+{
+  "repository": "storytold/soundcraft",
+  "tag": "v0.13.1",
+  "source_commit": "01b39850ad16e84b45904ba07bd5cec7cf96c4b7",
+  "files": [
+    {
+      "path": "LICENSE-MIT",
+      "bytes": 1102,
+      "sha256": "6aff3a3f0d8eb4c2d4fca151a00cdf26d8ff3020889402a453381a12dba3381e"
+    },
+    {
+      "path": "LICENSE-APACHE",
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
+      "path": "NOTICE",
+      "bytes": 832,
+      "sha256": "977949446409bf907b265d765f024d3194c09251c2a65a4ca418cf5cb2dc84c0"
+    },
+    {
+      "path": "README.md",
+      "bytes": 24818,
+      "sha256": "0300dbd72f6c26b49a6148972d9ed1ac9a227110fc4f126ebde3713866a70e80"
+    },
+    {
+      "path": "docs/mcp.md",
+      "bytes": 7941,
+      "sha256": "6bcaecbcc372b5811ccd3977a37d9a202e5f1d7b89be6c85547259c96b0bf9be"
+    },
+    {
+      "path": "apps/soundcraft-cli/src/main.rs",
+      "bytes": 28868,
+      "sha256": "a4aad6d9439ea7bfb92fa78340b18c12c53dd87ed8401566b078a15d63a70361"
+    },
+    {
+      "path": "crates/automation/src/mcp.rs",
+      "bytes": 13675,
+      "sha256": "26c5a19ecc0dacb4d8543db2ffc4c5c619335fd8135569fabd3db3756bb81620"
+    },
+    {
+      "path": "crates/engine/src/io.rs",
+      "bytes": 129757,
+      "sha256": "e825b3f0cf90399b445334ee6481ae2f2f53bb99fbb7143e79169e68c54ac508"
+    },
+    {
+      "path": "crates/engine/src/cmd/file.rs",
+      "bytes": 42599,
+      "sha256": "748b15353325c26abdd90bab9c2de1cd89da422ecf78c8bb064f628559144064"
+    },
+    {
+      "path": "crates/model/src/session.rs",
+      "bytes": 35896,
+      "sha256": "29e27885a9c785bac6f848246485810cd91089b61b62f7b403eb4a4340bdb5eb"
+    },
+    {
+      "path": "crates/model/src/source.rs",
+      "bytes": 3674,
+      "sha256": "e9439e112f9af55b573910eb1ea9c46098216f4300e06c280cea11247fbaf074"
+    },
+    {
+      "path": "crates/model/src/track.rs",
+      "bytes": 14797,
+      "sha256": "7910a28c048d227462831ad1adf7949a11b4c4eb6437333139ac6fb3a8c25757"
+    },
+    {
+      "path": "crates/model/src/mixer.rs",
+      "bytes": 26363,
+      "sha256": "4ca6e4f3f61f3c0ada7c357213f609c1e2effcaa1c1ddb6280f3bc2ca6e3a201"
+    },
+    {
+      "path": "crates/audio-io/src/pcm.rs",
+      "bytes": 9098,
+      "sha256": "88f3da5f6c037c0d09d30e3391a28c9e0e2ef08b1a3e6e3667533d86a0413135"
+    },
+    {
+      "path": "crates/audio-io/src/wav.rs",
+      "bytes": 22083,
+      "sha256": "e5e1ce29fe357d5b0de09357518950b3128a09ad4159871c256eb2fd9c97e7ab"
+    },
+    {
+      "path": "crates/audio-io/src/buffer.rs",
+      "bytes": 2512,
+      "sha256": "c200aeb85f6517eec8d21b13d08b67c4fc97ecd62b57349cfb4d9bca5a7d3208"
+    },
+    {
+      "path": "crates/model/src/clip.rs",
+      "bytes": 22620,
+      "sha256": "3466cb194abe024f94ffbac54670bb6a3033be2d5895a10c0bbe0c24af793ec0"
+    },
+    {
+      "path": "crates/mix/src/lib.rs",
+      "bytes": 159512,
+      "sha256": "0ef85cff9f517546391e208381b9d0ec670be9392ce55046a918a9458acafe30"
+    },
+    {
+      "path": "crates/engine/src/inspect.rs",
+      "bytes": 7789,
+      "sha256": "def1285909e82b5408f405b53a03fbede2aeb6fb8cd2b9d35352a67954ce7515"
+    },
+    {
+      "path": "ATTRIBUTION.md",
+      "bytes": 3266,
+      "sha256": "aaf3fa13f18d7bd84d6827b40a5a2added7548ffcef3ecde9aa322ccfaa5698b"
+    }
+  ]
+}
