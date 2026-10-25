@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feat/soundcraft-native-qualification]
   push:
     branches: [main]
 
@@ -85,10 +85,32 @@ jobs:
           --soundcraft-cli runtime/soundcraft-qualification/soundcraft-cli
           --provenance runtime/soundcraft-qualification/provenance.json
           --output evidence/native-soundcraft
+      - name: Check out the existing public FilmCraft adapter at its reviewed commit
+        uses: actions/checkout@v6
+        with:
+          repository: dcc-mcp/dcc-mcp-filmcraft
+          ref: b2109ba45833438aadea935401e536dc6f74bc0e
+          path: filmcraft-consumer-source
+          persist-credentials: false
+      - name: Install FilmCraft base Python dependencies without browser or development extras
+        run: python -m pip install ./filmcraft-consumer-source
+      - name: Fetch FilmCraft's already pinned official native CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/fetch_filmcraft_consumer_runtime.py --output runtime/filmcraft-consumer
+      - name: Consume this run's exact SoundCraft bounce through the existing native FilmCraft adapter
+        run: >-
+          python scripts/filmcraft_consumer.py
+          --input-wav evidence/native-soundcraft/fresh-reopen/reopened-mix.wav
+          --filmcraft-source filmcraft-consumer-source
+          --filmcraft-cli runtime/filmcraft-consumer/filmcraft-cli
+          --output evidence/filmcraft-consumer
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: native-soundcraft-evidence
-          path: evidence/native-soundcraft
+          path: |
+            evidence/native-soundcraft
+            evidence/filmcraft-consumer
           retention-days: 14
           if-no-files-found: warn
