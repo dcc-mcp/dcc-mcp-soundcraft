@@ -150,6 +150,113 @@ def test_saved_project_reads_actual_native_audio_metadata():
     assert result["media_info"]["audio_streams"][0]["channels"] == 2
 
 
+def owned_media_fixture(monkeypatch, tmp_path):
+    workspace = tmp_path / "workspace"
+    directory = workspace / "owned-session"
+    directory.mkdir(parents=True)
+    media = directory / "media-owned.wav"
+    media.write_bytes(b"inert unit bytes for path ownership; no vendor runs")
+    monkeypatch.setattr(consumer, "SOUND_WAV_SHA", consumer.digest(media))
+    return workspace, media
+
+
+def test_saved_project_media_binds_to_actual_unique_hash_verified_owned_file(monkeypatch, tmp_path):
+    workspace, media = owned_media_fixture(monkeypatch, tmp_path)
+    assert consumer.bind_saved_media({"media_path": str(media)}, workspace) == media.resolve()
+
+
+@pytest.mark.parametrize("exists", [False, True])
+def test_saved_project_rejects_foreign_media_path_even_when_name_and_hash_match(monkeypatch, tmp_path, exists):
+    workspace, media = owned_media_fixture(monkeypatch, tmp_path)
+    foreign = tmp_path / "not-the-native-workspace" / "media-foreign.wav"
+    if exists:
+        foreign.parent.mkdir()
+        foreign.write_bytes(media.read_bytes())
+    data = project()
+    data["project"]["items"]["1"]["kind"]["Media"]["media"]["File"]["path"] = str(foreign)
+    parsed = consumer.inspect_saved_project(json.dumps(data).encode(), 1)
+    with pytest.raises((ValueError, FileNotFoundError)):
+        consumer.bind_saved_media(parsed, workspace)
+
+
+@pytest.mark.parametrize("mutation", ["changed_hash", "ambiguous_copy", "relative_path"])
+def test_saved_project_binding_rejects_changed_or_ambiguous_owned_copy(monkeypatch, tmp_path, mutation):
+    workspace, media = owned_media_fixture(monkeypatch, tmp_path)
+    path = str(media)
+    if mutation == "changed_hash":
+        media.write_bytes(b"changed owned bytes")
+    elif mutation == "ambiguous_copy":
+        media.with_name("media-second.wav").write_bytes(media.read_bytes())
+    else:
+        path = media.name
+    with pytest.raises(ValueError):
+        consumer.bind_saved_media({"media_path": path}, workspace)
+
+
+def test_original_oracle_error_stays_primary_when_both_sdk_contexts_fail_cleanup(tmp_path):
+    @asynccontextmanager
+    async def context(label):
+        try:
+            yield None
+        finally:
+            raise RuntimeError(label + " cleanup failed")
+
+    report = {}
+
+    async def exercise():
+        async with consumer.recorded_context(context("stdio"), report, tmp_path, "stdio"):
+            async with consumer.recorded_context(context("session"), report, tmp_path, "session"):
+                model = sequence()
+                model["duration"] = 1
+                consumer.inspect_sequence(model, 1)
+
+    with pytest.raises(ValueError, match="sequence duration must be exactly"):
+        asyncio.run(exercise())
+    persisted = json.loads((tmp_path / "filmcraft-consumer-report.json").read_text())
+    assert "sequence duration must be exactly" in persisted["primary_error"]["message"]
+    assert [error["context"] for error in persisted["cleanup_errors"]] == ["session", "stdio"]
+    assert persisted["cleanup_errors"][0]["message"] == "session cleanup failed"
+    assert persisted["cleanup_errors"][1]["message"] == "stdio cleanup failed"
+
+
+def test_sdk_cleanup_failure_without_body_failure_still_fails_qualification(tmp_path):
+    @asynccontextmanager
+    async def context():
+        yield None
+        raise RuntimeError("actual cleanup failure")
+
+    report = {}
+
+    async def exercise():
+        async with consumer.recorded_context(context(), report, tmp_path, "stdio"):
+            pass
+
+    with pytest.raises(RuntimeError, match="actual cleanup failure"):
+        asyncio.run(exercise())
+    assert report["cleanup_errors"] == [
+        {"context": "stdio", "type": "RuntimeError", "message": "actual cleanup failure"}
+    ]
+
+
+def test_sdk_context_cannot_suppress_a_primary_oracle_error(tmp_path):
+    @asynccontextmanager
+    async def context():
+        try:
+            yield None
+        except ValueError:
+            pass
+
+    report = {}
+
+    async def exercise():
+        async with consumer.recorded_context(context(), report, tmp_path, "stdio"):
+            raise ValueError("must remain a failed oracle")
+
+    with pytest.raises(ValueError, match="must remain a failed oracle"):
+        asyncio.run(exercise())
+    assert report["primary_error"]["message"] == "must remain a failed oracle"
+
+
 def write_consumer_pcm(path, *, mutation=None):
     values = [sample for index in range(consumer.FRAMES) for sample in consumer.pcm_frame(index)]
     values.extend([0] * (2 * (consumer.EXPORT_FRAMES - consumer.FRAMES)))
