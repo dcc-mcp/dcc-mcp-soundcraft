@@ -109,6 +109,17 @@ def native_value(result):
     return json.loads(texts[0])
 
 
+def resolve_core_tools(rows):
+    """Use this verified instance's actual Core projection, rejecting ambiguity."""
+    names = [row["name"] for row in rows]
+    result = {}
+    for suffix in ("native_tools", "native_describe", "native_call"):
+        selected = [name for name in names if name in {suffix, "soundcraft_core__" + suffix}]
+        require(len(selected) == 1, "one unambiguous SoundCraft tool projection required: " + suffix)
+        result[suffix] = selected[0]
+    return result
+
+
 def phase(args, label, inputs, steps, report):
     from dcc_mcp_soundcraft import SoundCraftMcpServer
 
@@ -147,13 +158,15 @@ def phase(args, label, inputs, steps, report):
             check(
                 report, tool_value(record["skill_load_raw"]).get("loaded") is True, "packaged SoundCraft Skill loaded"
             )
-            record["tool_names"] = [tool["name"] for tool in client.tools()]
+            record["core_tools"] = client.tools()
+            record["tool_names"] = [tool["name"] for tool in record["core_tools"]]
+            record["resolved_tools"] = resolve_core_tools(record["core_tools"])
             check(
                 report,
-                "soundcraft_core__native_call" in record["tool_names"],
-                "product-specific typed native tool registered",
+                bool(record["resolved_tools"]),
+                "one product Skill tool projection resolved from the verified Core instance",
             )
-            record["native_catalog_raw"] = client.call_raw("soundcraft_core__native_tools", {})
+            record["native_catalog_raw"] = client.call_raw(record["resolved_tools"]["native_tools"], {})
             catalog = tool_value(record["native_catalog_raw"])
             record["native_identity"] = instance.native.server_info
             check(
@@ -172,7 +185,7 @@ def phase(args, label, inputs, steps, report):
                 record["calls"].append(attempt)
                 try:
                     attempt["raw"] = client.call_raw(
-                        "soundcraft_core__native_call", {"name": tool, "arguments": arguments}
+                        record["resolved_tools"]["native_call"], {"name": tool, "arguments": arguments}
                     )
                     result = tool_value(attempt["raw"])
                     attempt["result"] = result
@@ -394,6 +407,10 @@ def main(argv=None):
             "actual native CLI bytes match the qualified runtime",
         )
         report["package_versions"] = {name: version(name) for name in ("dcc-mcp-core", "mcp", "dcc-mcp-soundcraft")}
+        from probe_skill_contract import probe
+
+        report["core_schema_contract_probe"] = probe(args.output / "schema-contract")
+        check(report, True, "actual Core tools/list schema and annotations follow the explicit sibling declaration")
         fixture = args.output / "original-stereo.wav"
         report["original"] = write_original(fixture)
         report["original_oracle"] = inspect_authored_audio(fixture)

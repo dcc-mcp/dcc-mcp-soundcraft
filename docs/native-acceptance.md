@@ -39,6 +39,16 @@ sessions:
    `missing=[]`. Inspect again, save a separate reopened native session and bounce
    the same sample range again.
 
+Before those vendor calls, a clearly labelled non-vendor SDK-fixture probe
+uses two temporary Core instances to compare actual `tools/list` schemas and
+annotations with/without the explicit `metadata.dcc-mcp.tools: tools.yaml`
+pointer. Both observations are saved before assertions. This diagnoses the
+initial CI discovery failure without changing the authored audio, source hash
+or sample-error budget. The two fixture instances are not counted as vendor
+sessions or native audio calls. Product tool names are resolved uniquely from
+the verified instance's current catalog: bare and product-qualified Core
+projections are supported; missing, foreign or ambiguous projections fail.
+
 Independent checks read the `.scraft` JSON and stored float WAVs directly. The
 published project must reference the official adjacent `Audio Files/` layout,
 retain one decoded stereo source of48,000 frames, and activate no instrument,
