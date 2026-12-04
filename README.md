@@ -6,6 +6,42 @@ an ArtCraft ecosystem audio integration, not a claim of Audition compatibility.
 The package reuses released DCC-MCP Core and the official Python MCP SDK.
 It does not depend on the paused dcc-mcp-craft package or other product adapters.
 
+## Contents
+
+- [Installation and enablement](#installation-and-enablement)
+- [Runtime and service](#runtime-and-service)
+- [Reviewed workflow and boundaries](#reviewed-workflow-and-boundaries)
+- [Qualification](#qualification)
+- [Licensing and publication](#licensing-and-publication)
+
+## Installation and enablement
+
+Use `dccmcp` as the standard command-line entry point for discovering,
+installing and enabling DCC-MCP adapters. `dcc-mcp-cli` remains the
+compatibility alias for older installations; no manual package copy,
+host plug-in registration or shared Runtime modification is the primary path.
+
+```sh
+dccmcp dcc-types
+dccmcp install --dcc-type soundcraft
+dccmcp verify --dcc-type soundcraft --python /path/to/target/python
+```
+
+`dccmcp install` builds an auditable plan; add `-x/--execute` only when the
+operator accepts that plan. `dcc-mcp-cli` is the compatibility alias for the
+same commands. Because this package is unpublished, the catalog does not yet
+offer a SoundCraft artifact; the direct qualification commands below are the
+current path for reviewers.
+
+SoundCraft is an unpublished review candidate. Its package-level commands
+remain available for direct qualification of this adapter:
+
+```sh
+python -m pip install -e '.[dev]'
+dcc-mcp-soundcraft doctor --cli /audited/path/soundcraft-cli
+dcc-mcp-soundcraft serve --cli /audited/path/soundcraft-cli --workspace /owned/audio-output
+```
+
 ## Runtime and service
 
 Python3.10+ is needed by the official MCP SDK. Reuse the approved shared DCC-MCP
