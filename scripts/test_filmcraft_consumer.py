@@ -518,3 +518,19 @@ def test_core_environment_rejects_an_unparseable_version(monkeypatch, installed)
     monkeypatch.setattr(consumer, "version", lambda name: installed)
     with pytest.raises(ValueError, match="unrecognised installed Core version"):
         consumer.verify_core_environment({"checks": []})
+
+
+def test_core_environment_gate_does_not_require_filmcraft_to_be_installed(monkeypatch):
+    """Unit jobs run without the adapter; the effective Core check must still work."""
+    from importlib.metadata import PackageNotFoundError
+
+    def absent(name):
+        raise PackageNotFoundError(name)
+
+    monkeypatch.setattr(consumer, "version", lambda name: "0.22.2")
+    monkeypatch.setattr(consumer, "distribution", absent)
+    report = {"checks": []}
+    assert consumer.verify_core_environment(report) == "0.22.2"
+    assert report["core_environment"]["compatible"] is True
+    assert report["core_environment"]["filmcraft_declared_requirement"] is None
+    assert all(row["ok"] for row in report["checks"])
