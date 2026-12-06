@@ -107,8 +107,27 @@ jobs:
           ref: b2109ba45833438aadea935401e536dc6f74bc0e
           path: filmcraft-consumer-source
           persist-credentials: false
-      - name: Install FilmCraft base Python dependencies without browser or development extras
-        run: python -m pip install ./filmcraft-consumer-source
+      - name: Install FilmCraft adapter without re-resolving Core
+        # FilmCraft b210 declares dcc-mcp-core<0.21; a normal install silently
+        # downgrades the Core that SoundCraft requires >=0.22.2. Its adapter only
+        # uses ToolDispatcher/ToolRegistry and the remaining base dependencies
+        # (mcp, jsonschema) are already installed by SoundCraft, so --no-deps
+        # keeps the validated Core in place. The consumer re-checks this at run.
+        run: python -m pip install --no-deps ./filmcraft-consumer-source
+      - name: Assert the Core dependency floor survived the consumer install
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import re
+          from importlib.metadata import version
+
+          raw = version("dcc-mcp-core")
+          core = tuple(int(p) for p in re.match(r"^(\d+(?:\.\d+)*)", raw).group(1).split("."))
+          assert (0, 22, 2) <= core < (0, 23, 0), (
+              f"SoundCraft requires Core >=0.22.2,<0.23.0 but the native job has {raw}"
+          )
+          print(f"Core {raw} satisfies the SoundCraft AssetSync floor")
+          PY
       - name: Fetch FilmCraft's already pinned official native CLI
         env:
           GH_TOKEN: ${{ github.token }}

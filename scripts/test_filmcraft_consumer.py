@@ -476,3 +476,45 @@ def test_fetcher_extracts_only_one_pinned_regular_cli_without_overwrite(monkeypa
         assert target.read_bytes() == b"must remain unchanged"
     else:
         assert not target.exists()
+
+
+@pytest.mark.parametrize("installed", ["0.22.2", "0.22.5", "0.22.2.post1"])
+def test_core_environment_accepts_the_soundcraft_asset_sync_floor(monkeypatch, tmp_path, installed):
+    monkeypatch.setattr(consumer, "version", lambda name: installed)
+    report = {"checks": []}
+    assert consumer.verify_core_environment(report) == installed
+    assert all(row["ok"] for row in report["checks"])
+    assert report["core_environment"]["compatible"] is True
+    assert report["core_environment"]["installed_core"] == installed
+
+
+@pytest.mark.parametrize("installed", ["0.20.55", "0.20.44", "0.21.0", "0.23.0", "1.0.0"])
+def test_core_environment_rejects_the_filmcraft_downgrade_or_a_new_major(monkeypatch, tmp_path, installed):
+    monkeypatch.setattr(consumer, "version", lambda name: installed)
+    report = {"checks": []}
+    with pytest.raises(ValueError, match="dependency floor"):
+        consumer.verify_core_environment(report)
+    assert report["core_environment"]["compatible"] is False
+    assert any("dependency floor" in row["name"] and not row["ok"] for row in report["checks"])
+
+
+def test_core_environment_records_the_stale_filmcraft_declared_pin(monkeypatch):
+    monkeypatch.setattr(consumer, "version", lambda name: "0.22.2")
+    monkeypatch.setattr(
+        consumer,
+        "distribution",
+        lambda name: SimpleNamespace(requires=["dcc-mcp-core<0.21,>=0.20.44", "mcp>=1.30,<2"]),
+    )
+    report = {"checks": []}
+    consumer.verify_core_environment(report)
+    env = report["core_environment"]
+    assert env["filmcraft_declared_requirement"] == "dcc-mcp-core<0.21,>=0.20.44"
+    assert env["filmcraft_declared_core_pin_expected"] == consumer.FILMCRAFT_DECLARED_CORE_PIN
+    assert "0.20.55" not in env["installed_core"]
+
+
+@pytest.mark.parametrize("installed", ["not-a-version", ""])
+def test_core_environment_rejects_an_unparseable_version(monkeypatch, installed):
+    monkeypatch.setattr(consumer, "version", lambda name: installed)
+    with pytest.raises(ValueError, match="unrecognised installed Core version"):
+        consumer.verify_core_environment({"checks": []})
