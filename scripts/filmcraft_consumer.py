@@ -19,7 +19,7 @@ import subprocess
 import sys
 import time
 from contextlib import asynccontextmanager
-from importlib.metadata import distribution, version
+from importlib.metadata import PackageNotFoundError, distribution, version
 from pathlib import Path
 
 from audio_oracle import FRAMES, MAX_SAMPLE_ERROR, RATE, decode_wav, inspect_authored_audio, pcm_frame
@@ -191,14 +191,16 @@ def verify_core_environment(report):
     installed = version("dcc-mcp-core")
     parsed = parse_version_tuple(installed)
     compatible = CORE_FLOOR <= parsed < CORE_CEILING
-    filmcraft_requirement = next(
-        (
-            line
-            for line in (distribution("dcc-mcp-filmcraft").requires or ())
-            if line.lower().startswith("dcc-mcp-core")
-        ),
-        None,
-    )
+    # The adapter is only installed in the native job. Its declared pin is
+    # informational here; the effective Core check below is authoritative and
+    # must work in the unit jobs too, where FilmCraft is intentionally absent.
+    filmcraft_requirement = None
+    try:
+        requirements = distribution("dcc-mcp-filmcraft").requires or ()
+    except PackageNotFoundError:
+        pass
+    else:
+        filmcraft_requirement = next((line for line in requirements if line.lower().startswith("dcc-mcp-core")), None)
     report["core_environment"] = {
         "installed_core": installed,
         "required_minimum": ".".join(str(part) for part in CORE_FLOOR),
