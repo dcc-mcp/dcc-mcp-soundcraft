@@ -19,7 +19,7 @@ import subprocess
 import sys
 import time
 from contextlib import asynccontextmanager
-from importlib.metadata import version
+from importlib.metadata import distribution, version
 from pathlib import Path
 
 from audio_oracle import FRAMES, MAX_SAMPLE_ERROR, RATE, decode_wav, inspect_authored_audio, pcm_frame
@@ -32,6 +32,12 @@ FILM_HEAD = "b2109ba45833438aadea935401e536dc6f74bc0e"
 FILM_TAG = "v0.12.0"
 FILM_SOURCE = "274c4cf85ba638d4b6f867d97ca3f6478a993c8d"
 FILM_CLI_SHA = "05982fe44214f6174ffb54166d100e2362cf90811f2480235f3ecbaa0a3a75c2"
+# SoundCraft's own AssetSync floor. The reviewed FilmCraft b210 metadata pins
+# dcc-mcp-core<0.21; installing it with its dependencies silently downgrades
+# Core below this floor. The consumer fails closed if the effective Core drifts.
+CORE_FLOOR = (0, 22, 2)
+CORE_CEILING = (0, 23, 0)
+FILMCRAFT_DECLARED_CORE_PIN = "dcc-mcp-core<0.21,>=0.20.44"
 FILM_PROJECT_SCHEMA = 15
 TICKS_PER_SECOND = 254_016_000_000
 SEQUENCE_FRAME_RATE = {"num": 24_000, "den": 1001}
@@ -160,6 +166,49 @@ async def recorded_context(manager, report, output, label):
         # Even a context that suppresses the body error cannot manufacture a
         # passing consumer qualification or clear an unknown operation outcome.
         raise primary
+
+
+def parse_version_tuple(raw):
+    """Return the numeric release segment of a PEP 440 version without packaging."""
+    import re
+
+    match = re.match(r"^(\d+(?:\.\d+)*)", raw.strip())
+    require(match is not None, "unrecognised installed Core version: " + raw)
+    return tuple(int(part) for part in match.group(1).split("."))
+
+
+def verify_core_environment(report):
+    """Fail closed unless the in-process Core meets the SoundCraft AssetSync floor.
+
+    FilmCraft's reviewed metadata declares dcc-mcp-core<0.21, so a plain
+    ``pip install ./filmcraft-consumer-source`` downgrades Core and leaves pip
+    reporting an unresolved conflict. The adapter itself only uses Core's
+    ToolDispatcher/ToolRegistry, which work at the SoundCraft floor, so the
+    consumer is installed without its dependencies and this check is the
+    authoritative guard: the same Python process that runs the native case
+    must see a compatible Core, and nothing may have silently changed it.
+    """
+    installed = version("dcc-mcp-core")
+    parsed = parse_version_tuple(installed)
+    compatible = CORE_FLOOR <= parsed < CORE_CEILING
+    filmcraft_requirement = next(
+        (
+            line
+            for line in (distribution("dcc-mcp-filmcraft").requires or ())
+            if line.lower().startswith("dcc-mcp-core")
+        ),
+        None,
+    )
+    report["core_environment"] = {
+        "installed_core": installed,
+        "required_minimum": ".".join(str(part) for part in CORE_FLOOR),
+        "required_below": ".".join(str(part) for part in CORE_CEILING),
+        "compatible": compatible,
+        "filmcraft_declared_requirement": filmcraft_requirement,
+        "filmcraft_declared_core_pin_expected": FILMCRAFT_DECLARED_CORE_PIN,
+    }
+    check(report, compatible, "effective Core meets the SoundCraft AssetSync dependency floor")
+    return installed
 
 
 def verify_source(source):
@@ -604,6 +653,9 @@ def main(argv=None):
     }
     persist(report, args.output)
     try:
+        # Authoritative dependency gate: fail before any native call if the
+        # environment was silently downgraded by the consumer install step.
+        verify_core_environment(report)
         args.filmcraft_source = verify_source(args.filmcraft_source)
         args.filmcraft_cli = args.filmcraft_cli.resolve(strict=True)
         check(report, digest(args.filmcraft_cli) == FILM_CLI_SHA, "pinned official FilmCraft CLI hash before execution")
